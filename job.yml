@@ -1,0 +1,13 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+code: src
+command: >-
+  python train.py
+  --data ${{inputs.training_data}}
+inputs:
+  training_data:
+    type: uri_file
+    path: azureml:iowa-big-data@latest
+environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu@latest
+compute: azureml:cluster-train-model  
+display_name: github-actions-train-job
+experiment_name: iowa-sales-ci-cd

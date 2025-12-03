@@ -1,0 +1,34 @@
+name: Iowa MLOps Training Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'  
+
+jobs:
+  train-model:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out repo
+      uses: actions/checkout@v2
+
+    - name: Azure Login
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: Install Azure ML CLI
+      run: |
+        az extension add -n ml -y
+
+    - name: Configure Workspace
+      run: |
+        # QUAN TRỌNG: Sửa 'australiaeast' thành đúng vùng Workspace của bạn (vd: brazilsouth, eastasia...)
+        az configure --defaults group=${{ secrets.RESOURCE_GROUP }} workspace=${{ secrets.WORKSPACE_NAME }} location=eastasia
+
+    - name: Submit Training Job
+      run: |
+        # Lệnh này sẽ gửi Job lên Azure
+        az ml job create --file job.yml --stream
